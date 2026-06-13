@@ -1,0 +1,19 @@
+Query : 
+
+Select 
+date,
+resource_id,
+clock_in_time,
+clock_out_time,
+round(diff_hour,2) as Total_hours
+From(
+SELECT 
+  date,
+  resource_id,
+  Min(CASE WHEN is_clock_in = 1 THEN start_time ELSE NULL END) AS clock_in_time,
+  Max(CASE WHEN is_clock_out = 1 THEN end_time ELSE NULL END) AS clock_out_time,
+  SUM(strftime('%s', end_time) - strftime('%s', start_time)) / 3600.0 AS diff_hour
+FROM test_de 
+GROUP BY date, resource_id
+) Where diff_hour > 0 
+ORDER BY date
